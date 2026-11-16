@@ -13,7 +13,9 @@ class BakeryOrderService
 {
     public function createOrder(array $data): BakeryOrder
     {
-        Validator::make($data, [
+        $paymentMethod = trim((string) ($data['payment_method'] ?? 'Cash'));
+
+        Validator::make($data + ['payment_method' => $paymentMethod], [
             'customer_name' => 'required|string|max:100',
             'contact_phone' => 'required|string|max:20',
             'cake_product_id' => 'required|exists:cake_products,cake_product_id',
@@ -67,7 +69,8 @@ class BakeryOrderService
             $cake,
             $addOnPrice,
             $deposit,
-            $balance
+            $balance,
+            $paymentMethod
         ) {
             $customer = Customer::create([
                 'customer_name' => trim($data['customer_name']),
@@ -93,7 +96,7 @@ class BakeryOrderService
             $order->payment()->create([
                 'payment_amount' => $deposit,
                 'payment_date' => now()->toDateString(),
-                'payment_method' => $data['payment_method'],
+                'payment_method' => $paymentMethod,
                 'total_deposit' => $deposit,
                 'balance_due' => $balance,
             ]);
