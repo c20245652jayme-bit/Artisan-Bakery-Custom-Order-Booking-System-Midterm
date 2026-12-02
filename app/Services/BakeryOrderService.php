@@ -5,27 +5,19 @@ namespace App\Services;
 use App\Models\BakeryOrder;
 use App\Models\CakeProduct;
 use App\Models\Customer;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class BakeryOrderService
 {
+    public function __construct(private readonly PickupSlotService $pickupSlotService)
+    {
+    }
+
     public function createOrder(array $data): BakeryOrder
     {
         $paymentMethod = trim((string) ($data['payment_method'] ?? 'Cash'));
-
-        Validator::make($data + ['payment_method' => $paymentMethod], [
-            'customer_name' => 'required|string|max:100',
-            'contact_phone' => 'required|string|max:20',
-            'cake_product_id' => 'required|exists:cake_products,cake_product_id',
-            'pickup_datetime' => 'required|date',
-            'custom_inscription' => 'nullable|string|max:255',
-            'add_on_decorations' => 'nullable|string|max:255',
-            'add_on_price' => 'nullable|numeric|min:0',
-            'total_deposit' => 'required|numeric|min:0',
-            'payment_method' => 'required|string|max:50',
-        ])->validate();
 
         $phone = preg_replace(
             '/[^0-9+]/',
@@ -62,6 +54,13 @@ class BakeryOrderService
         }
 
         $balance = round($totalPrice - $deposit, 2);
+        $pickupDateTime = $data['pickup_datetime'];
+
+        if (! $this->pickupSlotService->isAvailable($pickupDateTime)) {
+            throw ValidationException::withMessages([
+                'pickup_datetime' => 'That pickup time is no longer available. Choose another slot.',
+            ]);
+        }
 
         return DB::transaction(function () use (
             $data,
@@ -70,8 +69,25 @@ class BakeryOrderService
             $addOnPrice,
             $deposit,
             $balance,
-            $paymentMethod
+            $paymentMethod,
+            $pickupDateTime
         ) {
+            try {
+                DB::table('pickup_slot_reservations')->insert([
+                    'pickup_datetime' => str_replace('T', ' ', $pickupDateTime).':00',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (QueryException $exception) {
+                if (! in_array($exception->errorInfo[0] ?? null, ['23000', '23505'], true)) {
+                    throw $exception;
+                }
+
+                throw ValidationException::withMessages([
+                    'pickup_datetime' => 'That pickup time was just booked. Choose another slot.',
+                ]);
+            }
+
             $customer = Customer::create([
                 'customer_name' => trim($data['customer_name']),
                 'contact_phone' => $phone,
@@ -80,8 +96,12 @@ class BakeryOrderService
             $order = BakeryOrder::create([
                 'customer_id' => $customer->customer_id,
                 'cake_product_id' => $cake->cake_product_id,
-                'pickup_datetime' => $data['pickup_datetime'],
+                'pickup_datetime' => str_replace('T', ' ', $pickupDateTime).':00',
             ]);
+
+            DB::table('pickup_slot_reservations')
+                ->where('pickup_datetime', str_replace('T', ' ', $pickupDateTime).':00')
+                ->update(['order_id' => $order->order_id, 'updated_at' => now()]);
 
             $order->customization()->create([
                 'custom_inscription' => trim(
@@ -102,6 +122,31 @@ class BakeryOrderService
             ]);
 
             return $order;
+        });
+    }
+
+    public function cancelOrder(BakeryOrder $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $booking = BakeryOrder::query()
+                ->whereKey($order->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                ! in_array($booking->order_status, ['pending', 'confirmed'], true)
+                || $booking->pickup_datetime->isPast()
+            ) {
+                throw ValidationException::withMessages([
+                    'booking' => 'This booking can no longer be cancelled.',
+                ]);
+            }
+
+            $booking->update(['order_status' => 'cancelled']);
+
+            DB::table('pickup_slot_reservations')
+                ->where('order_id', $booking->order_id)
+                ->delete();
         });
     }
 }

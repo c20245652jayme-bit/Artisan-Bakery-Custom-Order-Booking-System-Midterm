@@ -2,62 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBakeryOrderRequest;
+use App\Models\BakeryOrder;
 use App\Models\CakeProduct;
 use App\Services\BakeryOrderService;
+use App\Services\PickupSlotService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\ValidationException;
 
 class BakeryOrderController extends Controller
 {
-    protected $bakeryOrderService;
-
-    public function __construct(BakeryOrderService $bakeryOrderService)
-    {
-        $this->bakeryOrderService = $bakeryOrderService;
+    public function __construct(
+        private readonly BakeryOrderService $bakeryOrderService,
+        private readonly PickupSlotService $pickupSlotService
+    ) {
     }
 
-    // Display the bakery order form
-    public function create()
+    public function create(): View
     {
-        $cakes = Schema::hasTable('cake_products')
-            ? CakeProduct::all()
-            : collect();
+        $cakes = CakeProduct::query()
+            ->orderBy('cake_flavor')
+            ->orderBy('cake_size')
+            ->get();
 
-        return view('bakery.order-form', compact('cakes'));
-    }
-
-    // Save customer order
-    public function store(Request $request)
-    {
-        if (! Schema::hasTable('cake_products')) {
-            return back()->withErrors([
-                'cake_product_id' => 'Cake products are not available right now.',
-            ]);
-        }
-
-        $validated = $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'contact_phone' => 'required|string|max:20',
-            'cake_product_id' => 'required|exists:cake_products,cake_product_id',
-            'custom_inscription' => 'nullable|string|max:255',
-            'add_on_decorations' => 'nullable|string|max:255',
-            'add_on_price' => 'nullable|numeric|min:0',
-            'total_deposit' => 'required|numeric|min:0',
-            'pickup_datetime' => 'required|date|after:now',
-            'payment_method' => 'nullable|string|max:50',
+        return view('bakery.order-form', [
+            'cakes' => $cakes,
+            'pickupSlots' => $this->pickupSlotService->availableSlots(),
         ]);
+    }
 
-        $validated['payment_method'] = $validated['payment_method'] ?? 'Cash';
+    public function store(StoreBakeryOrderRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
 
-        try {
-            $this->bakeryOrderService->createOrder($validated);
+        $this->bakeryOrderService->createOrder($data);
 
-            return redirect()
-                ->route('bakery.order.create')
-                ->with('success', 'Your bakery order has been submitted successfully!');
-        } catch (ValidationException $e) {
-            throw $e;
-        }
+        return redirect()
+            ->route('bakery.order.create')
+            ->with('success', 'Your booking request has been received.');
+    }
+
+    public function cancel(Request $request, BakeryOrder $bakeryOrder): RedirectResponse
+    {
+        $this->bakeryOrderService->cancelOrder($bakeryOrder);
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Your booking has been cancelled.');
     }
 }

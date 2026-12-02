@@ -15,6 +15,9 @@ return new class extends Migration
                 ->unique()
                 ->constrained('bakery_orders', 'order_id');
 
+            $table->decimal('payment_amount', 10, 2)->nullable();
+            $table->date('payment_date')->nullable();
+            $table->string('payment_method')->default('Cash');
             $table->decimal('total_deposit', 10, 2);
             $table->decimal('balance_due', 10, 2);
             $table->timestamps();

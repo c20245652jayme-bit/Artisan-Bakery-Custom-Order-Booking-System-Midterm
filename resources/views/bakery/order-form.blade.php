@@ -3,54 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arabelle's Bakery | Custom Order</title>
+    <title>Custom Bakery Booking System</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
-<body class="bg-gray-50 text-gray-800 antialiased">
-
-    <!-- HEADER -->
-    <header class="bg-white border-b border-gray-200">
-        <div class="max-w-6xl mx-auto px-6 py-6 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-gray-900">
-                    Arabelle's Bakery
-                </h1>
-                <p class="text-gray-500 text-sm mt-1">
-                    Custom Cake Booking System
-                </p>
+<body class="bg-stone-50 text-stone-800 antialiased">
+    <div class="min-h-screen md:flex">
+        <aside class="border-b border-stone-200 bg-white md:fixed md:inset-y-0 md:left-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
+            <div class="px-6 py-5">
+                <a href="{{ route('bakery.order.create') }}" class="text-lg font-semibold tracking-tight text-stone-900">
+                    Custom Bakery Booking
+                </a>
+                <p class="mt-1 text-xs font-medium uppercase tracking-widest text-stone-400">Booking system</p>
             </div>
 
-            <span class="hidden md:block bg-gray-100 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium">
-                Bakery Operations
-            </span>
+            <nav aria-label="Booking navigation" class="flex gap-2 overflow-x-auto px-4 pb-4 md:flex-col md:px-3 md:py-4">
+                <a href="#booking-form" aria-current="page"
+                   class="whitespace-nowrap rounded-lg bg-stone-100 px-3 py-2.5 text-sm font-semibold text-stone-900">
+                    New booking
+                </a>
+                <a href="#pickup-time"
+                   class="whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900">
+                    Pickup times
+                </a>
+            </nav>
+
+            <div class="flex items-center justify-between border-t border-stone-200 px-6 py-3 md:mt-auto md:block md:p-4">
+                @auth
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('dashboard') }}" class="text-sm font-medium text-stone-600 hover:text-stone-900">
+                            Admin bookings
+                        </a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}" class="md:mt-4">
+                        @csrf
+                        <button type="submit" class="text-sm font-medium text-stone-600 hover:text-stone-900">
+                            Log out
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-stone-900">
+                        Admin login
+                    </a>
+                @endauth
+            </div>
+        </aside>
+
+        <div class="min-w-0 flex-1 md:ml-64">
+    <main id="booking-form" class="mx-auto max-w-5xl px-6 py-10 md:px-8">
+        <div class="mb-7">
+            <p class="text-xs font-medium uppercase tracking-widest text-stone-500">Custom cake bookings</p>
+            <h1 class="mt-2 text-3xl font-semibold tracking-tight text-stone-900">Bakery Booking System</h1>
+            <p class="mt-2 text-sm text-stone-600">Place a custom cake booking and choose an available pickup time.</p>
         </div>
-    </header>
 
-    <!-- HERO -->
-    <section class="bg-white border-b border-gray-200 py-10">
-        <div class="max-w-6xl mx-auto px-6">
-            <p class="text-gray-400 text-sm font-semibold tracking-widest uppercase">
-                Welcome to our bakery
-            </p>
-
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">
-                Create Your Custom Cake
-            </h2>
-
-            <p class="mt-3 text-gray-500">
-                Customize your cake and make every celebration special.
-            </p>
-        </div>
-    </section>
-
-    <!-- MAIN -->
-    <main class="max-w-6xl mx-auto p-6">
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
 
             <!-- ORDER FORM -->
-            <section class="md:col-span-2 bg-white rounded-xl border border-gray-200 p-6 md:p-8">
+            <section class="rounded-xl border border-stone-200 bg-white p-5 md:col-span-2 md:p-6">
 
                 <form action="{{ route('bakery.order.store') }}" method="POST">
 
@@ -58,17 +68,17 @@
 
                     <!-- SUCCESS MESSAGE -->
                     @if(session('success'))
-                        <div class="bg-gray-100 text-gray-800 border border-gray-200 p-4 rounded-lg mb-5">
+                        <div class="mb-5 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm text-stone-800">
                             {{ session('success') }}
                         </div>
                     @endif
 
                     <!-- ERROR MESSAGES -->
                     @if($errors->any())
-                        <div class="bg-gray-100 text-gray-700 border border-gray-300 p-4 rounded-lg mb-5">
-                            <strong>Please fix the following errors:</strong>
+                        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                            <strong>Please check the following:</strong>
 
-                            <ul class="list-disc ml-5 mt-2">
+                            <ul class="ml-5 mt-2 list-disc">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -77,20 +87,12 @@
                     @endif
 
                     <!-- CUSTOMER INFORMATION -->
-                    <div class="mb-6">
-                        <h3 class="text-xl font-bold text-gray-900">
-                            Customer Information
-                        </h3>
-
-                        <p class="text-gray-400 text-sm mt-1">
-                            Please enter your personal information.
-                        </p>
-                    </div>
+                    <h2 class="mb-4 text-base font-semibold text-stone-900">Your details</h2>
 
                     <div class="grid md:grid-cols-2 gap-5">
 
                         <div>
-                            <label class="block font-semibold mb-2 text-gray-700">
+                            <label class="mb-1.5 block text-sm font-medium text-stone-700">
                                 Customer Name
                             </label>
 
@@ -99,11 +101,11 @@
                                 value="{{ old('customer_name') }}"
                                 placeholder="Enter your name"
                                 required
-                                class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700 focus:ring-1 focus:ring-gray-700">
+                                class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
                         </div>
 
                         <div>
-                            <label class="block font-semibold mb-2 text-gray-700">
+                            <label class="mb-1.5 block text-sm font-medium text-stone-700">
                                 Contact Number
                             </label>
 
@@ -112,31 +114,25 @@
                                 value="{{ old('contact_phone') }}"
                                 placeholder="09XXXXXXXXX"
                                 required
-                                class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700 focus:ring-1 focus:ring-gray-700">
+                                class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
                         </div>
 
                     </div>
 
-                    <hr class="my-7 border-gray-200">
+                    <hr class="my-6 border-stone-200">
 
                     <!-- CAKE DETAILS -->
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">
-                        Cake Details
-                    </h3>
-
-                    <p class="text-gray-400 text-sm mb-5">
-                        Choose your favorite cake and customize it.
-                    </p>
+                    <h2 class="mb-4 text-base font-semibold text-stone-900">Cake</h2>
 
                     <div class="mb-5">
-                        <label class="block font-semibold mb-2 text-gray-700">
-                            Select Cake Product
+                        <label class="mb-1.5 block text-sm font-medium text-stone-700">
+                            Cake and size
                         </label>
 
                         <select name="cake_product_id"
                             id="cake"
                             required
-                            class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700 focus:ring-1 focus:ring-gray-700">
+                            class="w-full rounded-md border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
 
                             <option value="">Choose a cake</option>
 
@@ -157,7 +153,7 @@
                     </div>
 
                     <div class="mb-5">
-                        <label class="block font-semibold mb-2 text-gray-700">
+                        <label class="mb-1.5 block text-sm font-medium text-stone-700">
                             Custom Inscription
                         </label>
 
@@ -166,18 +162,18 @@
                             value="{{ old('custom_inscription') }}"
                             maxlength="100"
                             placeholder="Example: Happy Birthday!"
-                            class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700 focus:ring-1 focus:ring-gray-700">
+                            class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-5">
 
                         <div>
-                            <label class="block font-semibold mb-2 text-gray-700">
+                            <label class="mb-1.5 block text-sm font-medium text-stone-700">
                                 Decorations
                             </label>
 
                             <select name="add_on_decorations"
-                                class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700">
+                                class="w-full rounded-md border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
 
                                 <option value="">No decorations</option>
 
@@ -205,7 +201,7 @@
                         </div>
 
                         <div>
-                            <label class="block font-semibold mb-2 text-gray-700">
+                            <label class="mb-1.5 block text-sm font-medium text-stone-700">
                                 Add-on Price (₱)
                             </label>
 
@@ -215,34 +211,43 @@
                                 value="{{ old('add_on_price', 0) }}"
                                 min="0"
                                 step="0.01"
-                                class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700">
+                                class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
                         </div>
 
                     </div>
 
                     <!-- PICKUP -->
                     <div class="mt-5">
-                        <label class="block font-semibold mb-2 text-gray-700">
-                            Pickup Date and Time
+                        <label for="pickup-time" class="mb-1.5 block text-sm font-medium text-stone-700">
+                            Available pickup time
                         </label>
 
-                        <input type="datetime-local"
+                        <select
+                            id="pickup-time"
                             name="pickup_datetime"
-                            value="{{ old('pickup_datetime') }}"
                             required
-                            class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700">
+                            @if (count($pickupSlots) === 0) disabled @endif
+                            class="w-full rounded-md border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                            <option value="">Choose a pickup time</option>
+                            @foreach ($pickupSlots as $slot)
+                                <option value="{{ $slot['value'] }}" @selected(old('pickup_datetime') === $slot['value'])>
+                                    {{ $slot['label'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @if (count($pickupSlots) === 0)
+                            <p class="mt-2 text-sm text-stone-500">No pickup times are currently available.</p>
+                        @endif
                     </div>
 
-                    <hr class="my-7 border-gray-200">
+                    <hr class="my-6 border-stone-200">
 
                     <!-- PAYMENT -->
-                    <h3 class="text-xl font-bold text-gray-900 mb-5">
-                        Payment Information
-                    </h3>
+                    <h2 class="mb-4 text-base font-semibold text-stone-900">Deposit</h2>
 
                     <div>
-                        <label class="block font-semibold mb-2 text-gray-700">
-                            Total Deposit (₱)
+                        <label class="mb-1.5 block text-sm font-medium text-stone-700">
+                            Deposit amount (₱)
                         </label>
 
                         <input type="number"
@@ -252,15 +257,13 @@
                             min="0"
                             step="0.01"
                             required
-                            class="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-gray-700">
+                            class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
                     </div>
 
                     <!-- SUBMIT BUTTON -->
                     <button type="submit"
-                        class="w-full mt-7 bg-gray-900 hover:bg-gray-700 text-white font-semibold p-4 rounded-lg transition">
-
-                        Place Custom Order
-
+                        class="mt-6 w-full rounded-md bg-stone-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-stone-700">
+                        Place booking
                     </button>
 
                 </form>
@@ -268,19 +271,11 @@
             </section>
 
             <!-- ORDER SUMMARY -->
-            <aside class="bg-white rounded-xl border border-gray-200 p-6 h-fit">
+            <aside class="h-fit rounded-xl border border-stone-200 bg-white p-5 md:sticky md:top-6">
 
-                <div class="mb-6">
-                    <h3 class="text-xl font-bold text-gray-900">
-                        Order Summary
-                    </h3>
+                <h2 class="mb-5 text-base font-semibold text-stone-900">Summary</h2>
 
-                    <p class="text-sm text-gray-400 mt-1">
-                        Your order details and payment breakdown.
-                    </p>
-                </div>
-
-                <div class="bg-gray-50 border border-gray-200 rounded-lg p-5 space-y-5">
+                <div class="space-y-4 rounded-lg bg-stone-50 p-4">
 
                     <div class="flex justify-between text-sm">
                         <span class="text-gray-500">Base Price</span>
@@ -311,29 +306,25 @@
 
                     <hr class="border-gray-200">
 
-                    <div class="bg-gray-200 rounded-lg p-4">
-                        <p class="text-sm text-gray-600 font-semibold">
-                            Remaining Balance
+                    <div class="rounded-md bg-white p-3">
+                        <p class="text-sm font-medium text-stone-600">
+                            Balance due
                         </p>
 
-                        <h2 class="text-3xl font-bold text-gray-900 mt-1"
+                        <p class="mt-1 text-2xl font-semibold tracking-tight text-stone-900"
                             id="balanceDue">
-                            ₱0.00
-                        </h2>
+                            ₱0 
+                        </p>
                     </div>
 
                     <div id="depositMessage"
-                        class="bg-gray-100 text-gray-600 text-sm p-3 rounded-lg">
+                        class="rounded-md bg-white p-3 text-sm text-stone-600">
 
-                        Select a cake to calculate your order.
+                        Select your order.
 
                     </div>
 
                 </div>
-
-                <p class="text-center text-gray-400 text-sm mt-5">
-                    Thank you for choosing Arabelle's Bakery!
-                </p>
 
             </aside>
 
@@ -342,41 +333,61 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="bg-white border-t border-gray-200 text-center p-7 mt-12">
-
-        <h3 class="text-lg font-bold text-gray-900">
-            Arabelle's Bakery
-        </h3>
-
-        <p class="text-sm text-gray-500 mt-2">
-            Freshly Baked With Love!
-        </p>
-
-        <p class="text-xs text-gray-400 mt-3">
-            © {{ date('Y') }} Arabelle's Bakery. All Rights Reserved.
+    <footer class="mt-8 border-t border-stone-200 py-5 text-center text-xs text-stone-500">
+        <p>
+            © {{ date('Y') }}
         </p>
 
     </footer>
+        </div>
+    </div>
 
-    <!-- CALCULATION -->
     <script>
-
         const cake = document.getElementById('cake');
         const addon = document.getElementById('addon');
         const deposit = document.getElementById('deposit');
+        const money = new Intl.NumberFormat('en-PH', {
+            style: 'currency',
+            currency: 'PHP',
+        });
 
         function calculateTotal() {
-
             const selectedCake = cake.options[cake.selectedIndex];
-
             const base = Number(selectedCake.dataset.price || 0);
-            const extra = Number(addon.value || 0);
-            const payment = Number(deposit.value || 0);
-
+            const extra = Math.max(Number(addon.value) || 0, 0);
+            const payment = Math.max(Number(deposit.value) || 0, 0);
             const total = base + extra;
-            const minimum = total * 0.50;
+            const minimum = total * 0.5;
 
-            const balance = total - payment;
+            document.getElementById('basePrice').textContent = money.format(base);
+            document.getElementById('addonPrice').textContent = money.format(extra);
+            document.getElementById('totalPrice').textContent = money.format(total);
+            document.getElementById('minimumDeposit').textContent = money.format(minimum);
+            document.getElementById('depositAmount').textContent = money.format(payment);
+            document.getElementById('balanceDue').textContent = money.format(Math.max(total - payment, 0));
 
-            document.getElementById('basePrice').textContent =
-                '
+            const message = document.getElementById('depositMessage');
+            message.className = 'text-sm p-3 rounded-lg';
+
+            if (!cake.value) {
+                message.textContent = 'Select a cake to calculate your order.';
+                message.classList.add('bg-gray-100', 'text-gray-600');
+            } else if (payment < minimum) {
+                message.textContent = 'Your deposit must be at least 50% of the total price.';
+                message.classList.add('bg-amber-100', 'text-amber-800');
+            } else if (payment > total) {
+                message.textContent = 'Your deposit cannot exceed the total price.';
+                message.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                message.textContent = 'Your deposit meets the minimum requirement.';
+                message.classList.add('bg-green-100', 'text-green-700');
+            }
+        }
+
+        cake.addEventListener('change', calculateTotal);
+        addon.addEventListener('input', calculateTotal);
+        deposit.addEventListener('input', calculateTotal);
+        calculateTotal();
+    </script>
+</body>
+</html>

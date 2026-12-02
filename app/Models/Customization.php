@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Customization extends Model
 {
@@ -23,7 +24,7 @@ class Customization extends Model
         'add_on_price' => 'decimal:2',
     ];
 
-    public function bakeryOrder()
+    public function bakeryOrder(): BelongsTo
     {
         return $this->belongsTo(BakeryOrder::class, 'order_id', 'order_id');
     }

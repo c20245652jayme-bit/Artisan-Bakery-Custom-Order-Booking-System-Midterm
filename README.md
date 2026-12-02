@@ -7,6 +7,20 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Bakery booking system
+
+Customers can submit bookings publicly. Only the configured administrator can sign in to view and cancel bookings at `/dashboard`; public account registration is disabled.
+
+To configure the admin, set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in `.env`, then run:
+
+```bash
+php artisan config:clear
+php artisan migrate
+php artisan db:seed
+```
+
+The seeder creates or updates the admin account from those environment values. No default admin password is provided.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
