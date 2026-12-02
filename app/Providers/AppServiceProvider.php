@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\BakeryOrderService;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
 
@@ -12,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(BakeryOrderService::class);
     }
 
     /**
