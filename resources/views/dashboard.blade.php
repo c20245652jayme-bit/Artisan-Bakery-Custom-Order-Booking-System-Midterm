@@ -31,7 +31,7 @@
 
             <div class="hidden border-t border-gray-200 p-4 md:mt-auto md:block">
                 <p class="truncate text-sm font-semibold text-gray-800">{{ auth()->user()->name }}</p>
-                <p class="mt-1 text-xs text-gray-500">Administrator</p>
+                <p class="mt-1 text-xs text-gray-500">Admin</p>
                 <form method="POST" action="{{ route('logout') }}" class="mt-4">
                     @csrf
                     <button type="submit" class="text-sm font-medium text-gray-600 hover:text-gray-900">
@@ -55,7 +55,6 @@
             <header class="border-b border-gray-200 bg-white">
                 <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
                     <div>
-                        <p class="text-xs uppercase tracking-widest text-gray-400">Administration</p>
                         <h1 class="mt-1 text-2xl font-bold text-gray-900">Bookings</h1>
                     </div>
                     <a href="{{ route('bakery.order.create') }}"
@@ -197,11 +196,6 @@
                 </div>
 
             </section>
-
-            <!-- FOOTER -->
-            <footer class="mt-10 border-t border-gray-200 py-6 text-center text-sm text-gray-400">
-                © {{ date('Y') }}
-            </footer>
 
         </main>
         </div>

@@ -10,25 +10,40 @@
 <body class="bg-stone-50 text-stone-800 antialiased">
     <div class="min-h-screen md:flex">
         <aside class="border-b border-stone-200 bg-white md:fixed md:inset-y-0 md:left-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
-            <div class="px-6 py-5">
-                <a href="{{ route('bakery.order.create') }}" class="text-lg font-semibold tracking-tight text-stone-900">
-                    Custom Bakery Booking
-                </a>
-                <p class="mt-1 text-xs font-medium uppercase tracking-widest text-stone-400">Booking system</p>
+            <div class="flex items-center justify-between px-4 py-3 md:block md:px-6 md:py-5">
+                <div>
+                    <a href="{{ route('bakery.order.create') }}" class="text-base font-semibold tracking-tight text-stone-900 md:text-lg">
+                        Custom Bakery Booking
+                    </a>
+                    <p class="mt-1 hidden text-xs font-medium uppercase tracking-widest text-stone-400 md:block">Booking system</p>
+                </div>
+                <div class="flex items-center gap-3 md:hidden">
+                    @auth
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('dashboard') }}" class="text-sm font-medium text-stone-600">Admin bookings</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="text-sm font-medium text-stone-600">Log out</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600">Admin login</a>
+                    @endauth
+                </div>
             </div>
 
-            <nav aria-label="Booking navigation" class="flex gap-2 overflow-x-auto px-4 pb-4 md:flex-col md:px-3 md:py-4">
+            <nav aria-label="Booking navigation" class="flex gap-2 overflow-x-auto px-3 pb-2 md:flex-col md:px-3 md:py-4">
                 <a href="#booking-form" aria-current="page"
-                   class="whitespace-nowrap rounded-lg bg-stone-100 px-3 py-2.5 text-sm font-semibold text-stone-900">
+                   class="whitespace-nowrap rounded-lg bg-stone-100 px-3 py-2 text-sm font-semibold text-stone-900">
                     New booking
                 </a>
                 <a href="#pickup-time"
-                   class="whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900">
+                   class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900">
                     Pickup times
                 </a>
             </nav>
 
-            <div class="flex items-center justify-between border-t border-stone-200 px-6 py-3 md:mt-auto md:block md:p-4">
+            <div class="hidden border-t border-stone-200 px-6 py-3 md:mt-auto md:block md:p-4">
                 @auth
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('dashboard') }}" class="text-sm font-medium text-stone-600 hover:text-stone-900">
@@ -50,12 +65,55 @@
         </aside>
 
         <div class="min-w-0 flex-1 md:ml-64">
-    <main id="booking-form" class="mx-auto max-w-5xl px-6 py-10 md:px-8">
-        <div class="mb-7">
-            <p class="text-xs font-medium uppercase tracking-widest text-stone-500">Custom cake bookings</p>
-            <h1 class="mt-2 text-3xl font-semibold tracking-tight text-stone-900">Bakery Booking System</h1>
-            <p class="mt-2 text-sm text-stone-600">Place a custom cake booking and choose an available pickup time.</p>
+    <main id="booking-form" class="mx-auto max-w-5xl px-4 py-7 md:px-8 md:py-10">
+        <div class="mb-7 rounded-2xl bg-stone-900 px-6 py-8 text-white md:px-9 md:py-10">
+            <p class="text-xs font-medium uppercase tracking-widest text-stone-300">Handcrafted cakes made to order</p>
+            <h1 class="mt-3 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">Make every celebration sweeter</h1>
+            <p class="mt-3 max-w-xl text-sm leading-6 text-stone-200">Choose a cake, personalize the details, and reserve a pickup time in just a few steps.</p>
+            <a href="#cake-gallery-title" class="mt-5 inline-flex rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100">
+                Explore cakes
+            </a>
         </div>
+
+        @php
+            $cakeImages = [
+                'Classic Chocolate Cake' => 'images/cakes/classic-chocolate.svg',
+                'Strawberry Cheesecake' => 'images/cakes/strawberry-cheesecake.svg',
+                'Vanilla Buttercream' => 'images/cakes/vanilla-buttercream.svg',
+                'Chocolate Drip Cake' => 'images/cakes/chocolate-drip.svg',
+            ];
+        @endphp
+
+        <section aria-labelledby="cake-gallery-title" class="mb-8">
+            <div class="mb-3">
+                <h2 id="cake-gallery-title" class="text-lg font-semibold text-stone-900">Choose your cake</h2>
+                <p class="mt-1 text-sm text-stone-600">Select a cake to add it to your booking.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                @foreach($cakes as $cake)
+                    @php
+                        $cakeImage = $cakeImages[$cake->cake_flavor] ?? 'images/cakes/classic-chocolate.svg';
+                    @endphp
+                    <button
+                        type="button"
+                        data-cake-choice="{{ $cake->cake_product_id }}"
+                        aria-pressed="{{ old('cake_product_id') == $cake->cake_product_id ? 'true' : 'false' }}"
+                        class="overflow-hidden rounded-xl border border-stone-200 bg-white text-left transition hover:border-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-500">
+                        <img
+                            src="{{ asset($cakeImage) }}"
+                            alt="{{ $cake->cake_flavor }}"
+                            class="aspect-[3/2] w-full object-cover"
+                            loading="lazy">
+                        <span class="block p-3">
+                            <span class="block text-sm font-semibold text-stone-900">{{ $cake->cake_flavor }}</span>
+                            <span class="mt-1 block text-xs text-stone-600">
+                                {{ $cake->cake_size }} · ₱{{ number_format($cake->base_price, 2) }}
+                            </span>
+                        </span>
+                    </button>
+                @endforeach
+            </div>
+        </section>
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
 
@@ -253,11 +311,14 @@
                         <input type="number"
                             name="total_deposit"
                             id="deposit"
-                            value="{{ old('total_deposit', 0) }}"
+                            value="{{ old('total_deposit') }}"
                             min="0"
                             step="0.01"
                             required
                             class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                        <p class="mt-1.5 text-xs text-stone-500">
+                            The minimum deposit is 50% of the total and is calculated automatically. You may pay more, up to the full total.
+                        </p>
                     </div>
 
                     <!-- SUBMIT BUTTON -->
@@ -332,13 +393,7 @@
 
     </main>
 
-    <!-- FOOTER -->
-    <footer class="mt-8 border-t border-stone-200 py-5 text-center text-xs text-stone-500">
-        <p>
-            © {{ date('Y') }}
-        </p>
 
-    </footer>
         </div>
     </div>
 
@@ -346,18 +401,37 @@
         const cake = document.getElementById('cake');
         const addon = document.getElementById('addon');
         const deposit = document.getElementById('deposit');
+        const cakeChoices = document.querySelectorAll('[data-cake-choice]');
+        let depositWasManuallyChanged = deposit.value !== '';
         const money = new Intl.NumberFormat('en-PH', {
             style: 'currency',
             currency: 'PHP',
         });
 
+        function updateCakeChoices() {
+            cakeChoices.forEach((choice) => {
+                const selected = choice.dataset.cakeChoice === cake.value;
+
+                choice.setAttribute('aria-pressed', String(selected));
+                choice.classList.toggle('ring-2', selected);
+                choice.classList.toggle('ring-stone-700', selected);
+            });
+        }
+
         function calculateTotal() {
             const selectedCake = cake.options[cake.selectedIndex];
             const base = Number(selectedCake.dataset.price || 0);
             const extra = Math.max(Number(addon.value) || 0, 0);
-            const payment = Math.max(Number(deposit.value) || 0, 0);
             const total = base + extra;
-            const minimum = total * 0.5;
+            const minimum = Math.ceil(Math.round(total * 100) / 2) / 100;
+
+            if (!depositWasManuallyChanged && total > 0) {
+                deposit.value = minimum.toFixed(2);
+            }
+
+            const payment = Math.max(Number(deposit.value) || 0, 0);
+            deposit.min = minimum.toFixed(2);
+            deposit.max = total.toFixed(2);
 
             document.getElementById('basePrice').textContent = money.format(base);
             document.getElementById('addonPrice').textContent = money.format(extra);
@@ -365,6 +439,7 @@
             document.getElementById('minimumDeposit').textContent = money.format(minimum);
             document.getElementById('depositAmount').textContent = money.format(payment);
             document.getElementById('balanceDue').textContent = money.format(Math.max(total - payment, 0));
+            updateCakeChoices();
 
             const message = document.getElementById('depositMessage');
             message.className = 'text-sm p-3 rounded-lg';
@@ -386,7 +461,17 @@
 
         cake.addEventListener('change', calculateTotal);
         addon.addEventListener('input', calculateTotal);
-        deposit.addEventListener('input', calculateTotal);
+        deposit.addEventListener('input', () => {
+            depositWasManuallyChanged = true;
+            calculateTotal();
+        });
+        cakeChoices.forEach((choice) => {
+            choice.addEventListener('click', () => {
+                cake.value = choice.dataset.cakeChoice;
+                cake.dispatchEvent(new Event('change', { bubbles: true }));
+                document.getElementById('cake').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        });
         calculateTotal();
     </script>
 </body>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <title>Classic chocolate cake</title>
+  <rect width="640" height="420" fill="#f3e7d8"/>
+  <circle cx="92" cy="86" r="44" fill="#ead5bd"/>
+  <circle cx="548" cy="92" r="60" fill="#ead5bd"/>
+  <ellipse cx="320" cy="346" rx="216" ry="33" fill="#d8c3ad"/>
+  <ellipse cx="320" cy="326" rx="178" ry="27" fill="#fffaf2"/>
+  <path d="M166 189h308v119c0 25-69 45-154 45s-154-20-154-45z" fill="#63351f"/>
+  <path d="M166 231c0 25 69 45 154 45s154-20 154-45v36c0 25-69 45-154 45s-154-20-154-45z" fill="#7c4529"/>
+  <ellipse cx="320" cy="189" rx="154" ry="45" fill="#4a281b"/>
+  <ellipse cx="320" cy="184" rx="143" ry="34" fill="#744126"/>
+  <path d="M204 187c18-16 38-23 60-24m124 2c16 5 31 13 43 23" fill="none" stroke="#9a603e" stroke-linecap="round" stroke-width="8"/>
+  <g fill="#f4d7a3">
+    <path d="m248 157 19-25 16 26z"/>
+    <path d="m294 150 17-28 18 29z"/>
+    <path d="m345 151 20-25 14 29z"/>
+  </g>
+  <g fill="#462719">
+    <circle cx="229" cy="215" r="5"/>
+    <circle cx="405" cy="249" r="5"/>
+    <circle cx="278" cy="289" r="5"/>
+    <circle cx="365" cy="211" r="5"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <title>Strawberry cheesecake</title>
+  <rect width="640" height="420" fill="#fae9e9"/>
+  <circle cx="102" cy="96" r="48" fill="#f4d4d7"/>
+  <circle cx="542" cy="84" r="58" fill="#f4d4d7"/>
+  <ellipse cx="320" cy="347" rx="215" ry="33" fill="#d9b6ae"/>
+  <ellipse cx="320" cy="328" rx="178" ry="27" fill="#fffaf5"/>
+  <path d="M166 199h308v111c0 25-69 44-154 44s-154-19-154-44z" fill="#f5eee4"/>
+  <path d="M166 280c35 11 92 19 154 19s119-8 154-19v30c0 25-69 44-154 44s-154-19-154-44z" fill="#c8915e"/>
+  <ellipse cx="320" cy="199" rx="154" ry="45" fill="#fff8ef"/>
+  <ellipse cx="320" cy="194" rx="143" ry="34" fill="#f9dfe0"/>
+  <path d="M176 190c30-23 73-36 144-36s114 13 144 36c-30 20-74 29-144 29s-114-9-144-29z" fill="#df7180"/>
+  <g fill="#c83d54">
+    <path d="M259 178c-19-26-3-47 15-35 16-14 35 6 15 34l-15 17z"/>
+    <path d="M322 168c-18-25-3-44 14-33 15-13 33 6 14 32l-14 16z"/>
+    <path d="M382 181c-16-22-2-39 13-29 14-12 29 5 13 29l-13 14z"/>
+  </g>
+  <g fill="#fae9a6">
+    <circle cx="267" cy="170" r="2.5"/><circle cx="286" cy="177" r="2.5"/>
+    <circle cx="329" cy="160" r="2.5"/><circle cx="343" cy="171" r="2.5"/>
+    <circle cx="389" cy="176" r="2.5"/><circle cx="400" cy="184" r="2.5"/>
+  </g>
+</svg>

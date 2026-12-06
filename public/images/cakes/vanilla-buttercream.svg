@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <title>Vanilla buttercream cake</title>
+  <rect width="640" height="420" fill="#e9f0e5"/>
+  <circle cx="92" cy="94" r="50" fill="#d8e4d1"/>
+  <circle cx="549" cy="88" r="61" fill="#d8e4d1"/>
+  <ellipse cx="320" cy="349" rx="216" ry="32" fill="#c4d2bd"/>
+  <ellipse cx="320" cy="329" rx="178" ry="27" fill="#fffdf7"/>
+  <path d="M185 239h270v78c0 22-60 39-135 39s-135-17-135-39z" fill="#fffaf0"/>
+  <ellipse cx="320" cy="239" rx="135" ry="37" fill="#fffdf7"/>
+  <path d="M228 162h184v76c0 18-41 32-92 32s-92-14-92-32z" fill="#fffaf0"/>
+  <ellipse cx="320" cy="162" rx="92" ry="29" fill="#fffdf7"/>
+  <path d="M232 238c28 10 57 15 88 15s60-5 88-15" fill="none" stroke="#eadfc8" stroke-width="7"/>
+  <path d="M194 315c34 13 79 20 126 20s92-7 126-20" fill="none" stroke="#eadfc8" stroke-width="7"/>
+  <g fill="#e3a8a0">
+    <circle cx="278" cy="153" r="12"/><circle cx="320" cy="147" r="13"/><circle cx="362" cy="153" r="12"/>
+    <circle cx="219" cy="229" r="12"/><circle cx="272" cy="221" r="12"/><circle cx="368" cy="221" r="12"/><circle cx="421" cy="229" r="12"/>
+  </g>
+  <g fill="#77916c">
+    <path d="M281 144c-10-14-4-25 4-28 8 8 7 18-4 28z"/>
+    <path d="M363 145c9-15 4-24-4-28-8 8-7 18 4 28z"/>
+    <path d="M225 220c-10-13-5-23 3-27 8 8 7 17-3 27z"/>
+    <path d="M415 220c10-13 5-23-3-27-8 8-7 17 3 27z"/>
+  </g>
+</svg>

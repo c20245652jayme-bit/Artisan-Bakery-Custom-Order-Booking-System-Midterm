@@ -45,7 +45,7 @@ class ExampleTest extends TestCase
         $response = $this->actingAs($this->makeAdmin())->get('/dashboard');
 
         $response->assertOk()
-            ->assertSee('Administration')
+            ->assertDontSee('Administration')
             ->assertSee('Bookings')
             ->assertSee('All bookings')
             ->assertSee('Public booking page')
@@ -77,7 +77,7 @@ class ExampleTest extends TestCase
         $this->actingAs($this->makeAdmin())
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Administration')
+            ->assertSee('Bookings')
             ->assertSee('Public booking page');
     }
 
@@ -96,7 +96,7 @@ class ExampleTest extends TestCase
     public function test_admin_account_is_created_from_configured_credentials(): void
     {
         config([
-            'admin.name' => 'Bakery Administrator',
+            'admin.name' => 'admin',
             'admin.email' => 'admin@example.test',
             'admin.password' => 'secure-admin-test-password',
         ]);
