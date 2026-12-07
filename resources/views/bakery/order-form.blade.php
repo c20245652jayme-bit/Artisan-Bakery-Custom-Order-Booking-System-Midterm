@@ -277,22 +277,21 @@
                     <!-- PICKUP -->
                     <div class="mt-5">
                         <label for="pickup-time" class="mb-1.5 block text-sm font-medium text-stone-700">
-                            Available pickup time
+                            Available pickup date and time
                         </label>
 
-                        <select
+                        <input
+                            type="datetime-local"
                             id="pickup-time"
                             name="pickup_datetime"
+                            value="{{ old('pickup_datetime') }}"
+                            min="{{ $pickupSlots[0]['value'] ?? '' }}"
+                            max="{{ ! empty($pickupSlots) ? $pickupSlots[count($pickupSlots) - 1]['value'] : '' }}"
+                            step="3600"
                             required
                             @if (count($pickupSlots) === 0) disabled @endif
                             class="w-full rounded-md border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
-                            <option value="">Choose a pickup time</option>
-                            @foreach ($pickupSlots as $slot)
-                                <option value="{{ $slot['value'] }}" @selected(old('pickup_datetime') === $slot['value'])>
-                                    {{ $slot['label'] }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <p class="mt-2 text-xs text-stone-500">Pick an available hourly slot from 9:00 AM to 4:00 PM, Monday to Saturday.</p>
                         @if (count($pickupSlots) === 0)
                             <p class="mt-2 text-sm text-stone-500">No pickup times are currently available.</p>
                         @endif

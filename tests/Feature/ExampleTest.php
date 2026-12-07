@@ -35,7 +35,9 @@ class ExampleTest extends TestCase
             ->assertSee('Admin login')
             ->assertSee('Booking navigation')
             ->assertSee('Pickup times')
-            ->assertSee('Available pickup time')
+            ->assertSee('Available pickup date and time')
+            ->assertSee('type="datetime-local"', false)
+            ->assertDontSee('<select id="pickup-time"', false)
             ->assertSee('Vanilla')
             ->assertSee('8 inches');
     }
